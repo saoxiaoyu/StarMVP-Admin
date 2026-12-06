@@ -1,28 +1,87 @@
-# StarMVP Admin
+# 职涯星管理（StarMVP Admin）
 
-StarMVP Admin 是一个用微信原生小程序和微信云开发实现的校园活动管理端，支持活动发布、签到审批、用户检索、扫码核销、徽章管理和 Excel 批量发奖。
+<p align="center">
+  <img src="./小程序码.jpg" width="240" height="240" alt="职涯星管理微信小程序码">
+  <br>
+  微信扫一扫预览小程序
+</p>
 
-## 运行截图
+职涯星管理是基于微信原生小程序和微信云开发的校园学生活动管理端。管理人员可以发布活动、审核签到单、发放星辰和徽章、处理线下核销。扫码可进入小程序，管理功能需要使用已获授权的邮箱登录。
 
-| 登录 | 签到单审批 |
+[角色与登录](#角色与登录) · [日常操作](#日常操作) · [开发与部署](#开发与部署) · [常见问题](#常见问题)
+
+## 角色与登录
+
+| 角色 | 当前版本的操作入口 |
 | --- | --- |
-| ![管理员邮箱验证码登录](docs/images/login.png) | ![签到单审批，个人和活动信息已打码](docs/images/approval.png) |
+| 超级管理员（`super`） | 审批、用户、发布、仓库、管理。可以发布和编辑活动、审批签到、查询用户、发放奖励、核销星辰及任免活动管理员 |
+| 活动管理员（`activity`） | 登录后进入「扫码核销」，可扫描配套用户端生成的星码并扣减可用星辰 |
 
-| 活动发布 | 徽章锻造 | Excel 批量空投 |
+1. 在登录页输入管理员登记邮箱，点「获取口令」。同一邮箱两次请求需间隔 60 秒。
+2. 输入邮件中的 6 位口令，点「授权登录」。口令有效期为 10 分钟，登录会话有效期为 8 小时。
+3. 超级管理员进入「审批」，活动管理员进入「扫码核销」。首次部署时，先按[初始化超级管理员](#4-初始化超级管理员)添加授权记录。
+
+| 邮箱验证码登录 | 签到单审批 |
+| --- | --- |
+| ![输入已登记的邮箱和验证码](docs/images/login.png) | ![签到单审批，名单和业务信息已打码](docs/images/approval.png) |
+
+## 日常操作
+
+### 发布和编辑活动
+
+1. 进入「发布 → 发布活动」，填写活动名称、起止日期和活动地点。按需填写活动介绍、分类、标签颜色和星辰奖励。
+2. 可上传活动海报，建议使用 16:9 的图片。要让签到学生获得活动徽章，从可发放的自定义徽章中选择一枚。
+3. 核对信息后点「发布该活动」。后续在「发布 → 管理活动」找到该活动，点「编辑」后更新，或使用「删除」处理不再保留的活动。
+
+### 审批签到并发放活动奖励
+
+配套用户端提交签到名单后，超级管理员在「审批」处理。活动结束日期当天仍显示「未结束」，过了结束日期才可以审批。
+
+1. 打开「签到单审批」，核对活动名称、提交人、去重后的签到人数，以及已发放和未发放人数。
+2. 名单无误时点「通过并发放星辰」。系统按活动配置发放星辰，如果配置了自定义徽章，也会一并处理。该活动已奖励的用户会被跳过。
+3. 名单有误时点「驳回作废」。如果发放时有个别记录失败，查看结果提示，再回到待审批列表处理剩余记录。
+
+### 查询用户、定向发奖和扫码核销
+
+- **检索与定向空投。** 进入「用户 → 检索/删号」。按完整学号、学号前缀或入选年级检索，点匹配到的用户卡片进入「定向空投」。选择星辰或自定义徽章，填写操作事由后点「确认空投」。
+- **处理用户记录。** 检索结果支持单条删除，也能删除当前已加载的匹配记录。确认前先核对筛选条件和页面显示的影响人数。
+- **扫码核销。** 进入「用户 → 扫码核销」，或由活动管理员登录后直接进入。让学生在配套用户端打开当天生成的星码，点击「点击扫码提取兑换学号」，核对识别的学号和「扣减星辰数」，再点「确认扣除」。星码按北京时间当天核验，余额不足时扣减不会生效。
+
+### Excel 批量空投
+
+1. 进入「用户 → 检索/删号 → Excel 批量空投」。支持 `.xlsx`、`.xls` 和 `.csv`，文件最大 5 MB，单次最多 1,000 个有效学号。
+2. 推荐表头写 `学号`。学号为 6–12 位数字，含前导零时将单元格设为文本。下面是可用于验证导入预览的虚构名单。
+
+   ~~~csv
+   学号
+   000001
+   000002
+   ~~~
+
+3. 选对工作表和学号列，核对有效、重复和错误行。重复学号仅提交一次。若确认只处理有效记录，勾选「我已核对，仅提交有效学号」。原表格在小程序本地解析。
+4. 选择星辰或自定义徽章，填写发放原由，核对名单后点「确认发放」。中断后从原入口选择「继续处理 / 重试未完成项」，先看原批次结果，再决定是否新建批次。
+
+### 锻造和归档徽章
+
+- **创建。** 打开「仓库 → 徽章锻造」，选用正方形图片，建议至少 250 × 250 像素。填写徽章名称和格言，再选择普通、稀有或史诗，点「锻造徽章」。名称上限 10 字，格言上限 30 字。
+- **管理。** 在「徽章仓库」切换「可发放」和「已归档」，查看徽章及发放数量。归档后既有用户的徽章保留，发放时会隐藏该徽章。要重新用于发放，选择「解除归档」。系统内置徽章由对应的系统规则授予。
+
+| 发布活动 | 徽章锻造 | Excel 批量空投 |
 | --- | --- | --- |
-| ![发布新活动表单](docs/images/publish.png) | ![徽章锻造表单](docs/images/badge-forge.png) | ![选择 Excel 文件和设置发奖内容](docs/images/excel-import.png) |
+| ![活动发布表单](docs/images/publish.png) | ![徽章锻造表单](docs/images/badge-forge.png) | ![名单导入与奖励配置](docs/images/excel-import.png) |
 
-页面由微信开发者工具模拟器截取。审批截图中的姓名、学号、活动名称、提交时间和人数已打码。
+截图来自微信开发者工具。审批图中的姓名、学号、活动名称、提交时间和人数已打码。
 
-- [本地预览](#1-本地预览)
-- [部署自己的云环境](#2-部署自己的云环境)
-- [首次登录与权限](#3-首次登录与权限)
-- [业务操作](#4-业务操作)
-- [验证和排错](#5-验证和排错)
+### 任命和撤权
 
-## 1. 本地预览
+1. 确认计划授权的学号已在配套用户端注册。超级管理员进入「管理 → 添加授权」，输入姓名和学号，点「授权成为管理员」。系统按部署时设置的学校邮箱域组成登录邮箱。
+2. 要撤权时，在「管理 → 撤权管理」搜索姓名或学号，点对应记录的「撤权」，再确认「撤销授权」。撤权会使该活动管理员已有的会话失效。
 
-准备 [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html) 和 Node.js 20 或以上版本。
+## 开发与部署
+
+### 1. 本地预览
+
+安装微信开发者工具和 Node.js 20 或以上版本。仓库的调试基础库配置为 `3.17.3`。[下载微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)
 
 ~~~bash
 git clone https://github.com/saoxiaoyu/StarMVP-Admin.git
@@ -31,150 +90,96 @@ npm run setup
 npm test
 ~~~
 
-1. 在微信开发者工具选择「导入项目」，选择含有 `project.config.json` 的仓库根目录。
-2. 只想打开登录页时，可沿用默认游客模式 `touristappid`。需要收取验证码和登录时，使用步骤 2 配置正式 AppID 和云环境。
-3. 点击「编译」。如果使用自定义编译模式，将启动页面选为 `pages/login/login`。
+用微信开发者工具导入含有 `project.config.json` 的仓库根目录，再点「编译」。若设置自定义编译模式，启动页选 `pages/login/login`。游客 AppID `touristappid` 可查看登录界面，验证码收取及管理功能需要正式 AppID 和云环境。
 
-`npm run setup` 会下载 SheetJS 0.20.3 的完整构建并校验 SHA-256，供本地 Excel 解析使用。网络受限时，可先下载[同版本文件](https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js)，再运行 `npm run setup -- "/path/to/xlsx.full.min.js"`。同一份文件通过校验后会直接复用。
+`npm run setup` 下载 SheetJS 0.20.3 的完整构建，并核对 SHA-256。网络受限时可先下载同版本文件，再用 `npm run setup -- "/path/to/xlsx.full.min.js"` 安装。[SheetJS 0.20.3 完整构建](https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js)
 
-## 2. 部署自己的云环境
+### 2. 配置云环境和数据库
 
-### 2.1 配置小程序
+1. 将 `project.config.json` 的 `appid` 改成你有管理权限的正式 AppID，确认开发者工具的项目详情使用了该 AppID。
+2. 在「云开发」创建或选择与 AppID 关联的文档数据库环境，将环境 ID 填入 `miniprogram/config.js` 的 `cloudEnvId`。
+3. 如需按学号任命活动管理员，将 `schoolEmailDomain` 改为学校邮箱域，只填域名。`manageAdmin` 云函数的 `SCHOOL_EMAIL_DOMAIN` 也填写相同值。提交代码时保留占位配置，SMTP 授权码和星码密钥通过云函数变量配置。[腾讯云开发环境说明](https://docs.cloudbase.net/quick-start/create-env)
 
-1. 将 `project.config.json` 的 `appid` 改为你有管理权限的正式小程序 AppID。重新导入或确认开发者工具项目详情显示的是该 AppID。
-2. 在开发者工具打开「云开发」，创建或选择与该 AppID 关联的文档型数据库环境。将环境 ID 填入 `miniprogram/config.js` 的 `cloudEnvId`。
-3. 如果要通过学号任命活动管理员，把 `schoolEmailDomain` 改成你使用的学校邮箱域，只填域名，例如 `school.example`。稍后在 `manageAdmin` 环境变量填相同值。
-4. 提交代码前将本地 AppID 和环境 ID 恢复为仓库中的占位配置。SMTP 授权码和星码密钥只填云函数环境变量。
+在所选环境中新建数据库集合。只测试登录时，先创建第一组。
 
-| 文件 | 字段 | 示例或来源 |
+| 功能 | 集合 | 数据来源 |
 | --- | --- | --- |
-| `project.config.json` | `appid` | 微信公众平台的小程序 AppID |
-| `miniprogram/config.js` | `cloudEnvId` | 云开发控制台的环境 ID |
-| `miniprogram/config.js` | `schoolEmailDomain` | `school.example` |
+| 认证 | `admins`、`verify_codes`、`admin_sessions` | 手动添加首位超级管理员，其余由登录流程写入 |
+| 活动与签到 | `activities`、`approve_queue`、`checkin_logs` | 活动发布、用户端名单提交和管理端审批 |
+| 用户与奖励 | `users`、`points_history`、`operation_logs` | 配套用户端注册、发放或核销星辰及管理操作 |
+| 徽章 | `warehouse` | 自定义徽章锻造和发放计数 |
+| 用户端排行（可选） | `ladder_cache` | 排行相关任务 |
 
-[腾讯云开发环境说明](https://docs.cloudbase.net/quick-start/create-env)
+独立 Admin 测试环境可将以上集合设为仅管理端可读写。与用户端共享环境时，按实际的两端读写方式配置访问规则，保护授权记录、口令、会话与用户数据。活动海报和自定义徽章图片还需要配置 `activities/`、`badges/custom/` 两个云存储路径的写入和读取权限。
 
-### 2.2 创建数据库集合
+### 3. 部署云函数并设置环境变量
 
-在同一云环境的数据库页面创建集合。只验证首次登录时，先建下面第一组即可。
+将 `cloudfunctions/` 关联到同一云环境，在开发者工具右键所需函数目录，选择「上传并部署：云端安装依赖」。先部署登录组，验证登录后再按业务部署其他组。[腾讯云函数部署说明](https://docs.cloudbase.net/cloud-function/quick-start)
 
-| 功能 | 集合 | 初始数据 |
+| 功能 | 云函数 |
+| --- | --- |
+| 邮箱登录及会话恢复 | `sendAdminCode`、`adminLogin`、`getAdminLaunchData` |
+| 活动发布和管理 | `publishActivity`、`manageActivities` |
+| 签到单审批 | `getApproveQueue`、`approveCheckin` |
+| 用户检索、个人和批量发奖 | `manageUsers`、`assignReward` |
+| 星码和核销 | `cryptoStarCode`、`scanRedeem` |
+| 徽章仓库 | `getWarehouse`、`createBadge`、`archiveBadge` |
+| 活动管理员任免 | `manageAdmin` |
+| 认证过期记录清理 | `cleanVerifyCodes`，按需启用目录内的定时触发器 |
+
+| 云函数 | 变量 | 填写说明 |
 | --- | --- | --- |
-| 登录和会话 | `admins`、`verify_codes`、`admin_sessions` | 在 `admins` 插入一条超级管理员记录。验证码和会话由云函数写入 |
-| 活动与签到 | `activities`、`approve_queue`、`checkin_logs` | 活动可从发布页创建。审批需要已有的测试签到提交 |
-| 用户与发奖 | `users`、`points_history`、`operation_logs` | 先用配套用户端注册测试用户。奖励流水与操作记录由云函数写入 |
-| 徽章管理 | `warehouse` | 可从「仓库 → 徽章锻造」创建自定义徽章 |
-| 可选的用户端排行 | `ladder_cache` | 按需由定时函数生成 |
+| `sendAdminCode` | `SMTP_HOST`、`SMTP_USER`、`SMTP_PASS` | SMTP 服务地址、发件邮箱、SMTP 授权码或密码 |
+| `sendAdminCode` | `SMTP_PORT` | 可选，默认 `465`。使用 `587` 时通过 STARTTLS 连接 |
+| `manageAdmin` | `SCHOOL_EMAIL_DOMAIN` | 与前端 `schoolEmailDomain` 一致 |
+| `cryptoStarCode` | `STAR_CODE_SECRET` | 独立生成并保管的密钥，与配套用户端的星码配置匹配 |
 
-在独立 Admin 测试环境中，将数据库集合设为仅管理端可读写。若两端共享环境，还需按各自的数据访问方式设置权限，尤其要保护 `admins`、`verify_codes`、`admin_sessions` 和用户数据。活动海报与徽章图片从小程序上传，部署时需配置 `activities/`、`badges/custom/` 的写入权限及相应读取权限。
+接入配套用户端时，使两端共享业务数据所在的云环境，或按需配置跨环境授权。用户邮箱登录用到 `sendVerifyEmail` 和 `confirmVerify`，均需填写 `SCHOOL_EMAIL_DOMAIN`，前者还需要 SMTP 变量。用户端签到名单由 `submitCheckinFromUser` 接收。修改 `cloudfunctions/_shared/` 下的公共辅助文件后，运行 `npm run sync-cloud-helpers` 再部署受影响的函数。
 
-### 2.3 部署云函数并填入环境变量
+### 4. 初始化超级管理员
 
-在开发者工具中，将 `cloudfunctions/` 关联到步骤 2.1 的环境。右键需要的函数文件夹，选择「上传并部署：云端安装依赖」。以下名称与仓库目录名相同。部署登录组后，就可以先完成第 3 节。
+在 `admins` 集合添加以下记录，将邮箱换成可以收信的管理员邮箱。文档 ID 可由数据库生成，同一邮箱只保留一条授权记录。
 
-| 分组 | 函数 |
-| --- | --- |
-| 登录 | `sendAdminCode`、`adminLogin`、`getAdminLaunchData` |
-| 发布与活动管理 | `publishActivity`、`manageActivities` |
-| 审批 | `getApproveQueue`、`approveCheckin` |
-| 用户与奖励 | `manageUsers`、`assignReward` |
-| 扫码核销 | `cryptoStarCode`、`scanRedeem` |
-| 徽章 | `getWarehouse`、`createBadge`、`archiveBadge` |
-| 管理员授权 | `manageAdmin` |
-| 验证码清理 | `cleanVerifyCodes`，按需启用目录中的定时触发器 |
-
-在云开发控制台找到对应函数，打开配置并设置环境变量。有环境变量的函数，保存后检查配置是否已生效，再从小程序验证。
-
-| 函数 | 变量 | 值 |
-| --- | --- | --- |
-| `sendAdminCode` | `SMTP_HOST` | 邮箱服务商提供的 SMTP 主机名 |
-| `sendAdminCode` | `SMTP_USER` | 发件人的完整邮箱 |
-| `sendAdminCode` | `SMTP_PASS` | 服务商提供的 SMTP 授权码或密码 |
-| `sendAdminCode` | `SMTP_PORT` | 默认 `465`。使用 `587` 时采用 STARTTLS |
-| `manageAdmin` | `SCHOOL_EMAIL_DOMAIN` | 与前端 `schoolEmailDomain` 相同 |
-| `cryptoStarCode` | `STAR_CODE_SECRET` | 独立生成的随机密钥。用户端生成的星码须能用相同配置解码 |
-
-`cloudfunctions/_shared/` 存放维护用的共享源文件。部署各函数时使用其目录内随附的依赖和辅助文件。修改共享授权、审批和徽章逻辑后，运行 `npm run sync-cloud-helpers` 再部署受影响的函数。[腾讯云函数部署说明](https://docs.cloudbase.net/cloud-function/quick-start)
-
-**接入配套用户端。** 管理端和用户端应共享业务数据所在的云环境，或完成跨环境授权。`sendVerifyEmail` 和 `confirmVerify` 支持用户邮箱登录，两者都要配置 `SCHOOL_EMAIL_DOMAIN`，前者还需要 SMTP 参数。`submitCheckinFromUser` 接收用户端的签到提交。定时任务的触发规则随相应目录保存，按业务需要启用。
-
-## 3. 首次登录与权限
-
-1. 在 `admins` 集合添加以下文档，把示例邮箱替换为能收信的管理员邮箱。文档 ID 由数据库生成。相同邮箱只保留一条授权记录。
-
-   ~~~json
-   {
-     "email": "admin@example.com",
-     "name": "测试超级管理员",
-     "role": "super",
-     "isActive": true,
-     "authVersion": 0
-   }
-   ~~~
-
-2. 回到小程序，输入该邮箱，点「获取口令」。邮件口令为 6 位数字，有效期为 10 分钟。同一邮箱需间隔 60 秒再请求。
-3. 输入收到的口令，点「授权登录」。超级管理员进入审批页，活动管理员进入用户页的扫码核销入口。登录会话有效期为 8 小时。
-4. 要添加活动管理员，先让该学号在配套用户端注册，再进入「管理」填写姓名和学号，点「授权成为管理员」。撤权后，该账号原来的会话会失效。
-
-| 角色 | 界面入口 |
-| --- | --- |
-| `super` | 审批、用户、发布、仓库、管理 |
-| `activity` | 用户页的扫码核销 |
-
-## 4. 业务操作
-
-### 发布活动与审批
-
-- 在「发布」填写名称、起止日期和地点，可选海报、分类、星辰奖励和自定义徽章。先在独立测试环境创建一条活动，随后通过同页的活动管理查看记录。
-- 从配套用户端提交一次测试签到，回到「审批」找到对应活动和提交记录，核对名单后再确认审核。
-
-### 徽章与扫码核销
-
-- 在「仓库 → 徽章锻造」选择方形图片，填写名称、稀有度和格言。建议图片至少为 250 × 250 像素。
-- 在「徽章仓库」切换「可发放」和「已归档」。批量发放时可选择未归档的自定义徽章。系统徽章由系统规则发放。
-- 在「用户」进入扫码核销，扫描配套用户端生成的星码，核对学号和扣除数量，再提交核销。可在有测试用户和已配置密钥的环境验证。
-
-### Excel 批量发奖
-
-1. 在「用户」打开 Excel 导入。支持 `.xlsx`、`.xls`、`.csv`，单文件最大 5 MB，最多 1,000 个有效学号。
-2. 表头推荐填写 `学号`。学号需为 6–12 位数字，含前导零时将单元格设为文本。下面是可用于本地预览的虚构 CSV 内容。
-
-   ~~~csv
-   学号
-   000001
-   000002
-   ~~~
-
-3. 选工作表和学号列，核对有效、重复和错误行。解析在小程序内完成，云函数接收核对后的学号及发奖参数。
-4. 选择星辰或自定义徽章，填写发放原因，再确认发放。若处理中断，在原入口继续处理或重试未完成项。先查看本批次结果，再决定是否新建另一批。
-
-## 5. 验证和排错
-
-| 场景 | 预期结果或排查 |
-| --- | --- |
-| 清洁克隆 | `npm run setup` 拉取并校验表格依赖，`npm test` 通过 |
-| 编译无法找到表格解析器 | 在含 `package.json` 的根目录重新运行 `npm run setup` |
-| 云开发按钮不可用或提示非法环境 | 检查 AppID 是否正式、是否有权限，以及前端环境 ID 与云控制台是否一致 |
-| 找不到云函数 | 检查当前环境是否存在同名函数，并确认部署安装依赖完成 |
-| 提示邮箱非管理员 | 检查 `admins` 中邮箱是否唯一，账号是否启用，以及当前是否连接了正确的环境 |
-| 验证码未送达 | 查看 `sendAdminCode` 日志、SMTP 授权和端口、邮箱垃圾箱。发件调用失败后等待冷却时间再试 |
-| 云数据库要求索引 | 查看对应函数的日志，按报错提示添加索引，再复测列表和分页 |
-| 无法任命活动管理员 | 检查前后端学校邮箱域是否一致，以及 `users` 中是否只存在一条对应学号的注册记录 |
-| 扫码无法解析 | 检查 `STAR_CODE_SECRET`、配套用户端的星码生成配置和当前云环境 |
-
-测试命令覆盖授权、批量重试、表格解析和页面状态。数据库权限、邮件送达、真机扫码和共享环境仍需在部署方的测试环境验证。
-
-## 项目结构
-
-~~~text
-miniprogram/            小程序页面、配置与公共组件
-miniprogram/subpkg/     Excel 发奖分包
-cloudfunctions/         云函数和共享源文件
-docs/images/            微信开发者工具截图
-scripts/                依赖准备、本地测试和辅助文件同步
-tools/legacy-migration/ 旧版数据库字段迁移源码
+~~~json
+{
+  "email": "admin@example.com",
+  "name": "测试超级管理员",
+  "role": "super",
+  "isActive": true,
+  "authVersion": 0
+}
 ~~~
 
-历史字段迁移代码单独放在 `tools/legacy-migration/`，只适用于有旧字段的数据库。新环境可直接按上面的集合说明部署。处理旧数据前先备份，在独立环境通过运维渠道验证 `dryRun` 的结果。
+用该邮箱按[角色与登录](#角色与登录)的步骤验证。需要验证审批、发奖或扫码时，先在测试环境准备配套用户端的测试账户和签到记录。
 
-源码采用 [MIT 许可证](LICENSE)。本地安装的 [SheetJS Community Edition](https://docs.sheetjs.com/docs/getting-started/installation/standalone/) 采用 [Apache-2.0](miniprogram/subpkg/rewards/lib/LICENSE.sheetjs)。
+## 常见问题
+
+| 现象 | 排查方式 |
+| --- | --- |
+| 提示邮箱非管理员 | 检查当前云环境的 `admins` 记录，确认邮箱唯一且 `isActive` 为 `true` |
+| 验证码没有收到 | 查看垃圾邮件、SMTP 授权和端口以及 `sendAdminCode` 云函数日志。60 秒后再请求口令 |
+| 签到单没有可审批按钮 | 核对活动结束日期，活动结束日期过后再处理 |
+| 无法任命活动管理员 | 检查用户端是否已有该学号的注册记录，核对前后端填写的学校邮箱域 |
+| 星码无效或过期 | 重新打开配套用户端生成当天星码，检查两端环境和 `STAR_CODE_SECRET` 配置 |
+| Excel 提示缺少解析器或找不到有效学号 | 先运行 `npm run setup`，确认工作表和学号列正确，并使用 6–12 位文本学号 |
+| 提示非法环境、找不到函数或缺少索引 | 检查 AppID、环境 ID 和函数部署名，根据云函数日志补充对应数据库索引 |
+
+`npm test` 覆盖授权、批次重试、表格解析和页面状态。部署方可用测试账户验证验证码送达、审批记录、奖励流水和真机核销。
+
+## 项目结构与许可
+
+~~~text
+miniprogram/             页面、前端配置和公共组件
+miniprogram/subpkg/      Excel 发奖分包
+cloudfunctions/          云函数和共享辅助文件
+docs/images/             微信开发者工具截图
+scripts/                 依赖准备、测试和共享文件同步
+tools/legacy-migration/  旧版数据库字段迁移源码
+小程序码.jpg              微信扫码预览图
+~~~
+
+历史字段迁移仅用于已有旧字段的数据库。先备份，再在独立环境核验 `dryRun` 的结果。
+
+操作指引参考《职涯星管理——学生活动管理系统 V1.0 用户手册》。页面名称、角色入口和批量处理步骤已按当前代码核对。
+
+项目源码采用 [MIT 许可证](LICENSE)。SheetJS Community Edition 采用 [Apache-2.0](miniprogram/subpkg/rewards/lib/LICENSE.sheetjs)。
