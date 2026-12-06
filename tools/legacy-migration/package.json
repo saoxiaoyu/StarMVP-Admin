@@ -1,0 +1,9 @@
+{
+  "name": "migrateFieldNames",
+  "version": "1.0.0",
+  "description": "P2.3 数据库字段命名统一 - snake_case → camelCase 迁移脚本",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
