@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "openapi": []
+  },
+  "triggers": [
+    {
+      "name": "dailyBadgeCheck",
+      "type": "timer",
+      "config": "5 0 * * * * *"
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+<view class="premium-container">
+  <view class="mesh-bg"></view>
+
+  <view class="content-wrapper">
+
+
+
+      <view class="segment-tabs">
+        <view
+          class="segment-item {{activeTab === 'publish' ? 'active' : ''}}"
+          bindtap="switchTab" data-tab="publish">
+          {{isEditing ? '编辑活动' : '发布活动'}}
+        </view>
+        <view
+          class="segment-item {{activeTab === 'manage' ? 'active' : ''}}"
+          bindtap="switchTab" data-tab="manage">
+          管理活动
+        </view>
+      </view>
+
+
+      <scroll-view scroll-y hidden="{{activeTab !== 'publish'}}" class="section-scroll">
+
+
+        <view wx:if="{{isEditing}}" class="edit-banner">
+          <text>✏️ 编辑模式：修改完成后点击「更新活动」</text>
+          <text class="cancel-edit" bindtap="cancelEdit">取消编辑</text>
+        </view>
+
+        <view class="glass-card form-card">
+
+          <view class="cover-uploader" bindtap="choosePoster">
+            <image class="cover-preview" src="{{posterPath}}" mode="aspectFill" wx:if="{{posterPath}}"></image>
+            <view class="upload-placeholder" wx:else>
+              <text class="plus-icon">🖼️</text>
+              <text class="upload-text">点击上传活动海报</text>
+              <text class="upload-sub" style="font-size: 22rpx; color: #A0AEC0; margin-top: 8rpx;">建议比例 16:9，自动压缩</text>
+            </view>
+          </view>
+          <view wx:if="{{isUploading}}" class="progress-wrap">
+            <progress percent="{{uploadProgress}}" stroke-width="4" activeColor="#6c63ff" active active-mode="forwards"/>
+            <text class="progress-text" style="font-size: 24rpx; color: #718096; margin-top: 12rpx; display: block; text-align: center;">上传中 {{uploadProgress}}%</text>
+          </view>
+
+
+          <view class="input-group">
+            <text class="label">活动名称 *</text>
+            <view class="input-wrap">
+              <input class="input" value="{{title}}" data-field="title" bindinput="onInputTitle" placeholder="输入活动主标题" placeholder-class="ph-color"/>
+            </view>
+          </view>
+
+
+          <view class="input-group">
+            <text class="label">活动介绍</text>
+            <view class="textarea-wrap">
+              <textarea class="textarea" value="{{description}}" data-field="description" bindinput="onInputDesc" placeholder="描述活动具体内容、要求及奖励信息" auto-height placeholder-class="ph-color"></textarea>
+            </view>
+          </view>
+
+          <view class="split-row">
+            <view class="input-group half">
+              <text class="label">开始日期 *</text>
+              <picker mode="date" value="{{startDate}}" bindchange="onDateStartChange">
+                <view class="picker-view input-wrap">{{startDate || '选择日期'}}</view>
+              </picker>
+            </view>
+
+            <view class="input-group half">
+              <text class="label">结束日期 *</text>
+              <picker mode="date" value="{{endDate}}" bindchange="onDateEndChange">
+                <view class="picker-view input-wrap">{{endDate || '选择日期'}}</view>
+              </picker>
+            </view>
+          </view>
+
+
+          <view class="input-group">
+            <text class="label">活动地点 *</text>
+            <view class="input-wrap">
+              <input class="input" value="{{location}}" data-field="location" bindinput="onInputLocation" placeholder="输入线下或线上地址" placeholder-class="ph-color" />
+            </view>
+          </view>
+
+
+          <view class="input-group">
+            <text class="label">活动类型 (可选)</text>
+            <view class="input-wrap">
+              <input class="input" value="{{activityType}}" bindinput="onInputType" maxlength="4" placeholder="如: 志愿、讲座 (≤4字)" placeholder-class="ph-color" />
+            </view>
+          </view>
+
+
+          <view class="input-group">
+            <text class="label">标签颜色</text>
+            <view class="color-picker-row">
+              <view wx:for="{{typeColorOptions}}" wx:key="value"
+                    class="color-dot {{activityTypeColor === item.value ? 'selected' : ''}}"
+                    style="background: {{item.value}}"
+                    bindtap="onTypeColorChange" data-color="{{item.value}}">
+              </view>
+            </view>
+            <view class="color-preview-tag" style="background: {{activityTypeColor || '#5B6AF5'}}">{{activityType || '活动'}}</view>
+          </view>
+
+
+          <view class="input-group">
+            <text class="label">星辰奖励 (可选)</text>
+            <view class="input-wrap">
+              <input class="input" type="number" value="{{stars}}" data-field="stars" bindinput="onInputStars" placeholder="不填默认为0,即不发放星辰" placeholder-class="ph-color" />
+            </view>
+          </view>
+
+
+          <view class="input-group">
+            <text class="label">奖励自定义徽章 (可选)</text>
+            <picker wx:if="{{availableBadges.length > 0}}" value="{{selectedBadgeIndex < 0 ? 0 : selectedBadgeIndex}}" range="{{availableBadges}}" range-key="name" bindchange="onBadgeChange" disabled="{{badgesLoading || badgeLoadError || isSubmitting || isUploading}}">
+              <view class="picker-view input-wrap">
+                {{rewardBadgeName || '不发放附加徽章'}}
+              </view>
+            </picker>
+            <view wx:else class="picker-view input-wrap">{{badgesLoading ? '正在更新徽章列表…' : '暂无可发放的自定义徽章'}}</view>
+            <view wx:if="{{badgeLoadError}}" class="edit-banner"><text>{{badgeLoadError}}</text><text class="cancel-edit" bindtap="fetchAvailableBadges">刷新</text></view>
+            <view wx:if="{{badgeSelectionInvalid}}" class="edit-banner"><text>原徽章已不可发放，请移除或重新选择后保存活动。</text></view>
+            <view wx:if="{{rewardBadgeId}}" class="cancel-edit" style="text-align: right; padding: 20rpx 0;" bindtap="clearBadge">移除徽章奖励</view>
+          </view>
+
+
+          <button class="submit-btn {{(isSubmitting || isUploading) ? 'disabled' : ''}}" bindtap="submitActivity" hover-class="btn-hover" disabled="{{isSubmitting || isUploading}}">
+            {{isSubmitting ? '提交中...' : (isEditing ? '更新活动' : '发布该活动')}}
+          </button>
+        </view>
+      </scroll-view>
+
+
+      <scroll-view scroll-y hidden="{{activeTab !== 'manage'}}" class="section-scroll" bindscrolltolower="onReachBottom"><view class="toolbar-end"><button class="secondary-button" bindtap="onRefreshActivities" disabled="{{isLoadingList}}">刷新活动</button></view>
+
+
+        <view wx:if="{{!isLoadingList && activitiesList.length === 0}}" class="empty-state">
+          <text>暂无活动，去发布第一个吧 🎉</text>
+        </view>
+
+
+        <view wx:for="{{activitiesList}}" wx:key="_id" class="glass-card activity-card">
+
+          <image wx:if="{{item.imgUrl}}" src="{{item.imgUrl}}" mode="aspectFill" class="card-cover" webp="{{true}}" lazy-load="true"/>
+
+
+          <view class="card-body">
+            <text class="card-title">{{item.title}}</text>
+            <view class="card-meta">
+              <text>📍 {{item.location}}</text>
+              <text>📅 {{item.startDate}} ~ {{item.endDate}}</text>
+              <text>⭐ {{item.stars}} 星辰</text>
+              <text wx:if="{{item.badgeId}}">🏅 自定义徽章</text>
+            </view>
+          </view>
+
+
+          <view class="card-actions">
+            <button class="btn-edit" bindtap="editActivity" data-activity="{{item}}">编辑</button>
+            <button class="btn-delete" bindtap="deleteActivity" data-id="{{item._id}}" data-title="{{item.title}}">删除</button>
+          </view>
+        </view>
+
+
+        <view wx:if="{{isLoadingList}}" class="loading-more">
+          <text>加载中...</text>
+        </view>
+        <view wx:elif="{{!hasMore && activitiesList.length > 0}}" class="no-more">
+          <text>— 已加载全部活动 —</text>
+        </view>
+
+      </scroll-view>
+
+
+  </view>
+</view>

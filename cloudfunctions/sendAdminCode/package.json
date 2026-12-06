@@ -1,0 +1,10 @@
+{
+  "name": "sendAdminCode",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "dependencies": {
+    "nodemailer": "^6.9.13",
+    "wx-server-sdk": "~2.6.3"
+  }
+}

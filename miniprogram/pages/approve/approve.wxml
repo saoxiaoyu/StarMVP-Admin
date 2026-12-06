@@ -1,0 +1,59 @@
+<view class="premium-container">
+  <view class="mesh-bg"></view>
+
+  <view class="content-wrapper">
+    <scroll-view class="scroll-area" scroll-y bindscrolltolower="onLoadMore">
+      <view class="glass-card result-summary" wx:if="{{resultText}}"><text>{{resultText}}</text></view>
+      <view wx:if="{{loadError}}" class="load-state" bindtap="onRetry">加载失败，点击重试</view>
+
+      <view class="empty-state" wx:if="{{!isLoading && !loadError && queueList.length === 0}}">
+        <image class="empty-img" src="/images/logo.png"></image>
+        <text class="empty-text">太棒了，目前没有待审批的签到单</text>
+      </view>
+
+      <view class="list" wx:else>
+        <view class="glass-card card" wx:for="{{queueList}}" wx:key="_id">
+          <view class="card-header">
+            <text class="title">{{item.activityTitle || '未知活动'}}</text>
+            <block wx:if="{{item.status === 'pending'}}">
+              <text class="status-tag pending" wx:if="{{item.isEnded}}">待审批</text>
+              <text class="status-tag done" wx:else style="background: rgba(160, 174, 192, 0.15); color: #a0aec0;">未结束</text>
+            </block>
+            <text class="status-tag done" wx:else>{{item.status === 'approved' ? '已通过' : '已驳回'}}</text>
+          </view>
+
+          <view class="card-body">
+            <view class="info-row">
+              <text class="label">提交人:</text>
+              <text class="value">{{item.submittedByName || '未知管理员'}}</text>
+            </view>
+            <view class="info-row">
+              <text class="label">提交时间:</text>
+              <text class="value">{{item._createTimeFormatted}}</text>
+            </view>
+            <view class="info-row" wx:if="{{item.alreadyRewardedCount >= 0}}">
+              <text class="label">发放情况:</text>
+              <text class="value">已发放 {{item.alreadyRewardedCount}} 人 · 尚未发放 {{item.unissuedCount}} 人</text>
+            </view>
+            <view class="info-row" wx:if="{{item.duplicateCount > 0}}">
+              <text class="label">重复录入:</text>
+              <text class="value">{{item.duplicateCount}} 条，已自动去重</text>
+            </view>
+            <view class="info-row">
+              <text class="label">签到人数（去重）:</text>
+              <text class="value highlight">{{item.countText}}</text>
+            </view>
+          </view>
+
+          <view class="card-footer {{processingId === item._id ? 'is-processing' : ''}}" wx:if="{{item.status === 'pending' && item.isEnded}}">
+            <view class="btn reject-btn" bindtap="onReject" data-item="{{item}}" hover-class="btn-hover">驳回作废</view>
+            <view class="btn approve-btn" bindtap="onApprove" data-item="{{item}}" hover-class="btn-hover">{{processingId === item._id ? '处理中…' : '通过并发放星辰'}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="load-state" wx:if="{{isLoading}}">加载中…</view>
+      <view class="load-state" wx:elif="{{hasMore}}" bindtap="onLoadMore">加载更多</view>
+    </scroll-view>
+  </view>
+</view>

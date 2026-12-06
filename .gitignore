@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+project.private.config.json
+/miniprogram/subpkg/rewards/lib/xlsx.full.min.js
+*.map
+*.map.json
+.DS_Store
+Thumbs.db

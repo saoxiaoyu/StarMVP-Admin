@@ -1,0 +1,221 @@
+@import "./publish-manage.wxss";
+
+
+
+
+
+
+
+
+.scroll-area {
+  flex: 1;
+  padding: 40rpx 40rpx calc(180rpx + env(safe-area-inset-bottom)) 40rpx;
+  box-sizing: border-box;
+}
+
+
+
+.form-card {
+  padding: 50rpx 40rpx;
+}
+
+.cover-uploader {
+  width: 100%;
+  height: 320rpx;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 24rpx;
+  margin-bottom: 40rpx;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  border: 2px dashed rgba(0,0,0,0.1);
+  transition: all 0.2s;
+}
+
+.cover-uploader:active {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.cover-preview {
+  width: 100%;
+  height: 100%;
+}
+
+.upload-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #A0AEC0;
+}
+
+.plus-icon {
+  font-size: 80rpx;
+  font-weight: 300;
+  margin-bottom: -10rpx;
+}
+
+.upload-text {
+  font-size: 26rpx;
+}
+
+.progress-wrap {
+  margin-bottom: 24rpx;
+  padding: 0 20rpx;
+}
+
+.progress-text {
+  font-size: 24rpx;
+  color: #718096;
+  margin-top: 12rpx;
+  display: block;
+  text-align: center;
+}
+
+.size-hint {
+  font-size: 24rpx;
+  color: #07C160;
+  display: block;
+  margin-bottom: 32rpx;
+  text-align: center;
+}
+
+.input-group {
+  margin-bottom: 32rpx;
+}
+
+.label {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1A1A1A;
+  margin-bottom: 16rpx;
+}
+
+.input-wrap, .textarea-wrap {
+  background: rgba(255, 255, 255, 0.6);
+  border: 2rpx solid rgba(0, 0, 0, 0.05);
+  border-radius: 20rpx;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+}
+
+.input-wrap {
+  height: 96rpx;
+  padding: 0 32rpx;
+}
+
+.textarea-wrap {
+  padding: 24rpx 32rpx;
+}
+
+.input, .picker-view {
+  flex: 1;
+  font-size: 30rpx;
+  color: #1A1A1A;
+}
+
+.textarea {
+  flex: 1;
+  min-height: 160rpx;
+  font-size: 30rpx;
+  color: #1A1A1A;
+  width: 100%;
+}
+
+.input-wrap:focus-within, .textarea-wrap:focus-within {
+  background: #FFF;
+  border-color: #07C160;
+  box-shadow: 0 8rpx 24rpx rgba(7, 193, 96, 0.1);
+}
+
+.ph-color {
+  color: #A0AEC0;
+}
+
+.split-row {
+  display: flex;
+  gap: 24rpx;
+}
+
+.half {
+  flex: 1;
+}
+
+.submit-btn {
+  margin-top: 60rpx;
+  background: linear-gradient(135deg, #07C160 0%, #05A050 100%);
+  color: #FFF;
+  height: 104rpx !important;
+  border-radius: 52rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34rpx;
+  font-weight: 800;
+  box-shadow: 0 16rpx 32rpx rgba(7, 193, 96, 0.25);
+  transition: transform 0.2s;
+}
+
+.btn-hover {
+  transform: scale(0.98);
+}
+
+.submit-btn.disabled {
+  background: rgba(7, 193, 96, 0.4);
+  box-shadow: none;
+  pointer-events: none;
+}
+
+
+.color-picker-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.color-dot {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  transition: all 0.2s;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.color-dot.selected {
+  transform: scale(1.15);
+  box-shadow: 0 0 0 4rpx #FFF, 0 0 0 7rpx currentColor, 0 8rpx 20rpx rgba(0, 0, 0, 0.15);
+}
+
+.color-preview-tag {
+  display: inline-block;
+  color: #FFF;
+  font-size: 22rpx;
+  font-weight: 600;
+  padding: 6rpx 18rpx;
+  border-radius: 20rpx;
+}
+
+
+
+@media (prefers-color-scheme: dark) {
+  page { background-color: #121212; }
+  .mesh-bg {
+    background:
+      radial-gradient(circle at 15% 50%, rgba(7, 193, 96, 0.08), transparent 50%),
+      radial-gradient(circle at 85% 30%, rgba(97, 201, 242, 0.08), transparent 50%),
+      radial-gradient(circle at 50% 80%, rgba(255, 185, 0, 0.05), transparent 50%);
+    background-color: #1A1A1A;
+  }
+  .glass-card { background: rgba(30, 30, 30, 0.7); border-color: rgba(255, 255, 255, 0.05); }
+  .cover-uploader { background: rgba(0,0,0,0.2); border-color: rgba(255,255,255,0.1); }
+  .label { color: #E2E8F0; }
+  .input-wrap, .textarea-wrap { background: rgba(0,0,0,0.2); border-color: rgba(255,255,255,0.05); }
+  .input-wrap:focus-within, .textarea-wrap:focus-within { background: rgba(0,0,0,0.4); border-color: #07C160; }
+  .input, .textarea, .picker-view { color: #FFF; }
+  .ph-color { color: #718096; }
+}
+
+@import "../../styles/admin.wxss";

@@ -1,0 +1,42 @@
+<view class="premium-container">
+
+  <view class="mesh-bg"></view>
+
+  <view class="content-wrapper login-wrapper">
+
+    <view class="header">
+      <image class="logo-img" src="/images/logo.png" mode="aspectFit"></image>
+      <text class="title">职涯星管理平台</text>
+      <text class="subtitle">内部业务终端，非工作人员请退出</text>
+    </view>
+
+
+    <view class="glass-card form-card">
+      <view class="input-group">
+        <text class="label">工作邮箱</text>
+        <view class="input-wrap">
+          <input class="input" placeholder="输入管理员登记邮箱" value="{{email}}" bindinput="onInputEmail" placeholder-class="ph-color"/>
+        </view>
+      </view>
+
+      <view class="input-group">
+        <text class="label">安全口令</text>
+        <view class="code-row">
+          <view class="input-wrap flex-1">
+             <input class="input code-input" type="number" placeholder="6位数字口令" value="{{code}}" bindinput="onInputCode" maxlength="6" placeholder-class="ph-color" />
+          </view>
+          <button class="send-btn {{countdown > 0 ? 'disabled' : ''}}" bindtap="sendCode">
+            {{countdown > 0 ? countdown + 's' : '获取口令'}}
+          </button>
+        </view>
+      </view>
+
+      <button class="login-btn {{isSubmitting ? 'loading' : ''}}" bindtap="login" hover-class="btn-hover">
+        授权登录
+      </button>
+    </view>
+
+
+    <view class="footer-tip">StarMVP Admin</view>
+  </view>
+</view>

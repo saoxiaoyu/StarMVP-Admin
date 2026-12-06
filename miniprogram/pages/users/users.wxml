@@ -1,0 +1,177 @@
+<view class="premium-container">
+
+  <view class="mesh-bg"></view>
+
+  <view class="content-wrapper">
+
+    <view class="segment-tabs"  wx:if="{{role === 'super'}}">
+      <view class="segment-item {{activeTab === 'manage' ? 'active' : ''}}" bindtap="switchTab" data-tab="manage">检索/删号</view>
+      <view class="segment-item {{activeTab === 'scan' ? 'active' : ''}}" bindtap="switchTab" data-tab="scan">扫码核销</view>
+    </view>
+
+
+    <scroll-view scroll-y class="section-scroll" hidden="{{activeTab !== 'manage' || role !== 'super'}}" bindscrolltolower="onLoadMore">
+
+      <view class="glass-card form-card">
+        <view class="filter-tabs">
+          <view class="filter-tab {{filterType === 'studentId' ? 'active' : ''}}" bindtap="changeFilter" data-type="studentId">按学号</view>
+          <view class="filter-tab {{filterType === 'grade' ? 'active' : ''}}" bindtap="changeFilter" data-type="grade">按年级</view>
+        </view>
+
+        <view class="form-container" style="margin-top: 30rpx;">
+          <view class="modern-input-group">
+            <view class="modern-input-box">
+              <input class="modern-input" placeholder="{{filterType === 'studentId' ? '输入完整学号或学号前缀' : '输入入选年份 (例: 2021)'}}" placeholder-class="modern-ph" value="{{filterValue}}" bindinput="onInputFilter" />
+            </view>
+          </view>
+        </view>
+
+        <view class="btn-group">
+          <button class="premium-submit-btn {{isLoading ? 'loading' : ''}}" hover-class="btn-pressed" bindtap="searchUsers" disabled="{{isLoading}}">
+            <text class="btn-text">{{isLoading ? '检索中...' : '检索匹配用户'}}</text>
+            <view class="btn-shine"></view>
+          </button>
+
+
+          <button class="premium-submit-btn" hover-class="btn-pressed" bindtap="goExcelAssign">
+            <text class="btn-text">Excel 批量空投</text>
+            <view class="btn-shine"></view>
+          </button>
+
+
+          <button class="danger-btn" hover-class="btn-pressed" bindtap="batchDelete" wx:if="{{users.length > 0}}">
+            <text class="btn-text">删除已加载的 {{users.length}} 人</text>
+          </button>
+        </view>
+      </view>
+
+      <view class="load-error" wx:if="{{searchError}}" bindtap="searchUsers">{{searchError}} · 点击重试</view>
+
+      <view class="list-section">
+        <view class="list-header">
+          <text class="list-title">检索结果</text>
+        </view>
+
+        <view class="admin-list" wx:if="{{users.length > 0}}">
+          <view class="glass-card list-card" wx:for="{{users}}" wx:key="_id">
+            <view class="admin-info" bindtap="openIssueModal" data-item="{{item}}" style="flex: 1;">
+              <view class="name-row">
+                <text class="admin-name">{{item.studentId || '未绑定学号'}}</text>
+                <view class="role-tag" wx:if="{{item.stars !== undefined}}">星辰: {{item.stars}}</view>
+              </view>
+              <text class="admin-email" wx:if="{{item.email}}">邮箱: {{item.email}}</text>
+            </view>
+
+            <view class="action-btn" catchtap="deleteSingle" data-id="{{item._id}}" data-studentid="{{item.studentId}}">
+               <image class="cancel-icon light-icon" src="/images/cancel_light.png"></image>
+               <image class="cancel-icon dark-icon" src="/images/cancel_dark.png"></image>
+            </view>
+          </view>
+        </view>
+
+        <view class="empty-state" wx:elif="{{!isLoading && hasSearched}}">
+          <text>未找到匹配用户</text>
+        </view>
+        <view class="empty-state" wx:else>
+          <text>请输入条件并检索</text>
+        </view>
+      </view>
+      <view class="load-state" wx:if="{{isLoading}}">正在读取…</view><view class="load-state" wx:elif="{{hasMore}}" bindtap="onLoadMore">加载更多</view>
+    </scroll-view>
+
+
+    <scroll-view scroll-y class="section-scroll" hidden="{{activeTab !== 'scan'}}">
+      <view class="glass-card control-panel">
+        <view class="scan-action-wrap" bindtap="scanCode">
+          <view class="scan-circle pulse">
+            <image class="scan-icon-large light-icon" src="/images/scanning_light.png"></image>
+            <image class="scan-icon-large dark-icon" src="/images/scanning_dark.png"></image>
+          </view>
+          <text class="scan-text">点击扫码提取兑换学号</text>
+        </view>
+      </view>
+
+      <view class="glass-card list-panel redeem-panel">
+        <view class="list-header">
+          <text class="list-title">星辰兑换核销</text>
+        </view>
+
+        <view class="input-group">
+          <text class="label">提取学号</text>
+          <view class="picker-view">{{redeemStudentId || '请扫码以自动填充学号'}}</view>
+        </view>
+
+        <view class="input-group" style="margin-top: 20rpx;">
+          <text class="label">扣减星辰数</text>
+          <input class="picker-view" type="number" placeholder="输入要扣减的数值" value="{{redeemPoints}}" bindinput="onInputPoints" />
+        </view>
+
+        <button class="submit-btn {{!redeemStudentId || !redeemPoints ? 'disabled' : ''}}" bindtap="submitRedeem" hover-class="btn-hover" style="margin-top: 60rpx;">
+          确认扣除 {{redeemPoints ? redeemPoints + ' 星' : ''}}
+        </button>
+      </view>
+    </scroll-view>
+
+  </view>
+</view>
+
+
+<view class="modal-overlay {{showIssueModal ? 'show' : ''}}" bindtap="closeIssueModal" wx:if="{{showIssueModal}}">
+  <view class="liquid-modal-content" catchtap="noop">
+
+    <view class="modal-header">
+      <view class="modal-title-group">
+        <text class="modal-title">定向空投</text>
+        <view class="modal-title-underline"></view>
+      </view>
+      <text class="modal-subtitle">正在为 学号: {{issueTargetUser.studentId}} 发放资产</text>
+    </view>
+
+
+    <view class="filter-tabs" style="margin-bottom: 30rpx;">
+      <view class="filter-tab {{issueType === 'stars' ? 'active' : ''}}" bindtap="onIssueTypeChange" data-type="stars">发放星辰</view>
+      <view class="filter-tab {{issueType === 'badges' ? 'active' : ''}}" bindtap="onIssueTypeChange" data-type="badges">授予徽章</view>
+    </view>
+
+    <view class="form-container" style="margin-bottom: 40rpx; gap: 24rpx;">
+
+      <view class="modern-input-group">
+
+        <block wx:if="{{issueType === 'stars'}}">
+          <text class="modern-label" style="display: block; margin-bottom: 12rpx; font-size: 26rpx; color: #666;">星辰数量 (个)</text>
+          <view class="modern-input-box">
+            <input class="modern-input" type="number" placeholder="输入要发放的星数 (整数)" placeholder-class="modern-ph" value="{{issueValue}}" bindinput="onIssueValueInput" />
+          </view>
+        </block>
+
+        <block wx:if="{{issueType === 'badges'}}">
+          <text class="modern-label" style="display: block; margin-bottom: 12rpx; font-size: 26rpx; color: #666;">选择微标册</text>
+          <picker bindchange="onIssueBadgeChange" range="{{warehouseBadges}}" range-key="name">
+            <view class="modern-input-box">
+               <view class="{{issueValue ? 'modern-input' : 'modern-ph'}}" style="display: flex; align-items: center; width: 100%; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; font-size: 30rpx;">
+                  {{issueValue ? (issueBadgeName + ' (点击重选)') : '请点击加载徽章'}}
+               </view>
+            </view>
+          </picker>
+        </block>
+
+      </view>
+
+
+      <view class="modern-input-group">
+        <text class="modern-label" style="display: block; margin-bottom: 12rpx; font-size: 26rpx; color: #666;">操作事由 (必填日志)</text>
+        <view class="modern-input-box">
+          <input class="modern-input" placeholder="简述发放原因" placeholder-class="modern-ph" value="{{issueReason}}" bindinput="onIssueReasonInput" />
+        </view>
+      </view>
+    </view>
+
+    <view class="btn-group" style="flex-direction: row; gap: 20rpx;">
+       <button class="danger-btn" style="flex: 1; height: 88rpx !important; border-radius: 44rpx;" bindtap="closeIssueModal">取消</button>
+       <button class="premium-submit-btn {{(!issueValue || !issueReason || isIssuing) ? 'loading' : ''}}" style="flex: 2; height: 88rpx !important; border-radius: 44rpx;" bindtap="submitIssue" disabled="{{isIssuing}}">
+         <text class="btn-text" style="font-size: 28rpx;">{{isIssuing ? '提交中...' : '确认空投'}}</text>
+         <view class="btn-shine"></view>
+       </button>
+    </view>
+  </view>
+</view>

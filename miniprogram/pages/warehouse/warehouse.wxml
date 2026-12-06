@@ -1,0 +1,90 @@
+<view class="premium-container">
+  <view class="mesh-bg"></view>
+  <view class="content-wrapper">
+    <view class="segment-tabs">
+      <button class="segment-item {{currentTab === 0 ? 'active' : ''}}" bindtap="onSwitchTab" data-tab="0" disabled="{{forgeBusy}}">徽章仓库</button>
+      <button class="segment-item {{currentTab === 1 ? 'active' : ''}}" bindtap="onSwitchTab" data-tab="1" disabled="{{forgeBusy}}">徽章锻造</button>
+    </view>
+
+    <scroll-view class="scroll-area" scroll-y hidden="{{currentTab !== 0}}">
+      <view class="warehouse-content">
+        <view class="search-toolbar"><input class="search-input" placeholder="搜索徽章名称" value="{{search}}" bindinput="onSearchInput"/><picker range="{{rarityLabels}}" value="{{rarityFilter}}" bindchange="onRarityChange"><view class="secondary-button">{{rarityLabels[rarityFilter]}} ▾</view></picker></view>
+        <view class="warehouse-toolbar">
+          <view class="archive-filters">
+            <button class="filter-chip {{archiveFilter === 'active' ? 'selected' : ''}}" bindtap="onFilterChange" data-filter="active">可发放 <text class="filter-count">{{activeCount}}</text></button>
+            <button class="filter-chip {{archiveFilter === 'archived' ? 'selected' : ''}}" bindtap="onFilterChange" data-filter="archived">已归档 <text class="filter-count">{{archivedCount}}</text></button>
+          </view>
+          <button class="refresh-button" bindtap="onRetryLoad" disabled="{{isLoading}}">{{isLoading ? '加载中' : '刷新'}}</button>
+        </view>
+        <view class="load-error" wx:if="{{loadError}}">
+          <text>{{loadError}}</text>
+          <button class="retry-button" bindtap="onRetryLoad" disabled="{{isLoading}}">重新加载</button>
+        </view>
+        <view class="empty-state" wx:if="{{!visibleCount && !loadError}}">
+          <view class="empty-symbol">◇</view>
+          <text class="empty-title">{{isLoading ? '正在加载徽章' : archiveFilter === 'archived' ? '暂无已归档徽章' : '暂无可发放徽章'}}</text>
+          <text class="empty-description" wx:if="{{!isLoading}}">{{archiveFilter === 'archived' ? '归档的徽章会保留在这里，可随时解除归档。' : '前往徽章锻造，制作一枚专属徽章。'}}</text>
+        </view>
+        <view class="badge-waterfall" wx:if="{{visibleCount}}">
+          <view class="badge-column" wx:for="{{badgeColumns}}" wx:for-item="column" wx:key="id">
+            <view class="badge-card" wx:for="{{column.items}}" wx:for-item="badge" wx:key="badgeId">
+              <view class="card-img-wrap rarity-surface-{{badge.rarity}}">
+                <image class="card-img" src="{{badge.imgUrl || '/images/logo.png'}}" mode="aspectFit" lazy-load="{{true}}"></image>
+                <text class="archived-mark" wx:if="{{badge.isArchived}}">已归档</text>
+              </view>
+              <view class="card-info">
+                <text class="badge-title">{{badge.name}}</text>
+                <text class="rarity-tag rarity-{{badge.rarity}}">{{badge.rarity === 3 ? '史诗' : badge.rarity === 2 ? '稀有' : '普通'}}</text>
+                <text class="badge-issued">已发放 {{badge.totalIssued || 0}} 枚</text>
+                <text class="badge-motto">{{badge.motto || '愿星光伴随你的旅途'}}</text>
+                <button class="archive-button {{badge.isArchived ? 'restore-button' : ''}}" bindtap="onArchive" data-propid="{{badge.badgeId}}" loading="{{busyBadgeId === badge.badgeId}}" disabled="{{!!busyBadgeId}}" hover-class="button-pressed">{{badge.isArchived ? '解除归档' : '归档'}}</button>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <scroll-view class="scroll-area" scroll-y hidden="{{currentTab !== 1}}">
+      <view class="forge-container">
+        <view class="forge-preview-card">
+          <view class="forge-img-zone {{forgeBusy || forgePending ? 'image-locked' : ''}}" bindtap="onForgeChooseImage">
+            <view wx:if="{{forgeImgPath}}" class="badge-glow-wrap glow-{{forgeRarity || 1}}">
+              <image class="badge-img-modal" src="{{forgeImgPath}}" mode="aspectFit"></image>
+            </view>
+            <view wx:else class="forge-img-placeholder"><text class="upload-symbol">＋</text><text class="upload-caption">选择徽章图片</text></view>
+          </view>
+          <text class="forge-preview-title">{{forgeName || '打造一枚专属徽章'}}</text>
+          <text class="forge-preview-hint">{{forgePending ? '图片已上传，等待确认提交结果' : forgeStatus === 'preparing' ? '正在处理图片，请稍候' : forgeImgPath ? '点击图片可重新选择' : '正方形图片 · 建议至少 250 × 250 像素'}}</text>
+        </view>
+
+        <view class="forge-form">
+          <view class="forge-field">
+            <view class="field-heading"><text class="forge-label">徽章名称</text><text class="forge-count">{{forgeName.length}} / 10</text></view>
+            <input class="forge-input" placeholder="为徽章起个名字" placeholder-class="forge-placeholder" maxlength="10" value="{{forgeName}}" bindinput="onForgeNameInput" disabled="{{forgeBusy || forgePending}}"/>
+          </view>
+          <view class="forge-field">
+            <view class="field-heading"><text class="forge-label">稀有度</text><text class="field-hint">选择一种光芒</text></view>
+            <view class="rarity-selector">
+              <button wx:for="{{rarityOptions}}" wx:key="v" class="rarity-option choice-{{item.v}} {{forgeRarity === item.v ? 'selected' : ''}}" bindtap="onForgeSelectRarity" data-rarity="{{item.v}}" disabled="{{forgeBusy || forgePending}}"><text class="rarity-dot"></text><text>{{item.label}}</text></button>
+            </view>
+          </view>
+          <view class="forge-field">
+            <view class="field-heading"><text class="forge-label">徽章格言</text><text class="forge-count">{{forgeMotto.length}} / 30</text></view>
+            <textarea class="forge-textarea" placeholder="用一句话，记录这枚徽章的意义" placeholder-class="forge-placeholder" maxlength="30" value="{{forgeMotto}}" bindinput="onForgeMottoInput" disabled="{{forgeBusy || forgePending}}" show-confirm-bar="{{false}}"></textarea>
+          </view>
+        </view>
+
+        <view class="forge-progress" wx:if="{{forgeStatus === 'uploading'}}">
+          <progress percent="{{forgeUploadProgress}}" stroke-width="4" activeColor="#07C160" backgroundColor="#dfe8e2" active active-mode="forwards"/>
+          <text class="forge-progress-text">图片上传中 · {{forgeUploadProgress}}%</text>
+        </view>
+        <view class="forge-error" wx:if="{{forgeError}}"><text>{{forgeError}}</text></view>
+        <view class="forge-actions">
+          <button class="forge-reset-btn" bindtap="onForgeReset" disabled="{{forgeBusy || forgePending}}" hover-class="button-pressed">重置</button>
+          <button class="forge-submit-btn" bindtap="onForgeSubmit" loading="{{forgeBusy}}" disabled="{{forgeBusy}}" hover-class="button-pressed">{{forgeStatus === 'preparing' ? '处理图片中' : forgeStatus === 'uploading' ? '上传中' : forgeStatus === 'submitting' ? '创建中' : forgePending ? '重试确认' : '锻造徽章'}}</button>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</view>

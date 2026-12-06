@@ -1,0 +1,150 @@
+<view class="premium-container excel-page">
+  <view class="mesh-bg"></view>
+
+  <view class="content-wrapper">
+    <scroll-view class="section-scroll" scroll-y>
+
+      <view class="glass-card form-card">
+        <view class="header-desc">
+          导入名单并核对后发放奖励。离开页面后暂停，返回可继续同一批次。
+        </view>
+
+
+        <view class="input-group" wx:if="{{targetType === 'excel'}}">
+          <text class="label">1. 导入名单</text>
+
+
+          <view class="excel-upload-card" bindtap="onChooseExcel" hover-class="excel-upload-card--hover">
+            <view wx:if="{{!excelFile}}" class="excel-upload-empty">
+              <text class="excel-upload-icon">📄</text>
+              <text class="excel-upload-text">点击选择 Excel 文件</text>
+              <text class="excel-upload-hint">支持 .xlsx / .xls / .csv，最大 5 MB</text>
+            </view>
+            <view wx:else class="excel-file-info">
+              <view class="excel-file-icon">📊</view>
+              <view class="excel-file-detail">
+                <text class="excel-file-name">{{excelFile.name}}</text>
+                <text class="excel-file-meta">{{excelFile.sizeText}}</text>
+              </view>
+              <view class="excel-file-change" catchtap="onChooseExcel">更换</view>
+            </view>
+          </view>
+
+          <view class="import-state" wx:if="{{excelParsing}}">正在读取并解析表格…</view>
+          <view class="import-error" wx:if="{{importError}}">{{importError}}</view>
+          <view class="import-controls" wx:if="{{sheetNames.length && !batchPending}}">
+            <text class="label">核对工作表及学号列</text>
+            <picker range="{{sheetNames}}" value="{{sheetIndex}}" bindchange="onSheetChange" disabled="{{excelParsing || isSubmitting}}"><view class="import-picker">工作表：{{sheetNames[sheetIndex]}} ▾</view></picker>
+            <picker range="{{columns}}" value="{{columnIndex < 0 ? 0 : columnIndex}}" bindchange="onColumnChange" disabled="{{excelParsing || isSubmitting}}"><view class="import-picker">学号列：{{columnLabel}} ▾</view></picker>
+          </view>
+          <view class="import-preview" wx:if="{{preview}}">
+            <text class="label">2. 核对名单</text>
+            <text class="import-state">有效 {{preview.validCount}} 人 · 重复 {{preview.duplicateCount}} 行 · 错误 {{preview.errorCount}} 行</text>
+            <view class="preview-ids"><text wx:for="{{preview.preview}}" wx:key="*this">{{item}} </text></view>
+            <text class="excel-upload-hint">展示前 20 个有效学号，重复学号仅提交一次</text>
+            <view wx:if="{{preview.errorCount && !batchPending}}">
+              <view class="import-error" wx:for="{{preview.errors}}" wx:key="row">第 {{item.row}} 行：{{item.value}}，{{item.reason}}</view>
+              <button class="import-secondary" bindtap="onCopyErrors">复制全部错误行</button>
+              <checkbox-group bindchange="onAllowInvalid"><label class="import-confirm"><checkbox value="allow" checked="{{allowInvalid}}" disabled="{{isSubmitting}}" color="#07C160"/>我已核对，仅提交有效学号</label></checkbox-group>
+            </view>
+          </view>
+          <button wx:if="{{excelFile && !batchPending}}" class="import-secondary" bindtap="onClearExcel" disabled="{{excelParsing || isSubmitting}}">清空文件</button>
+          <view class="excel-format-hint"><text>请使用“学号”列，学号为 6–12 位数字，单次最多 1000 人。建议在 Excel 中将学号设为文本，保留前导零。原文件不会上传。</text></view>
+        </view>
+
+        <view class="divider"></view>
+
+        <view class="input-group">
+          <text class="label">3. 设置奖励</text>
+          <radio-group class="radio-group" bindchange="onAwardTypeChange">
+            <label class="radio-label"><radio disabled="{{isSubmitting || batchPending || excelParsing}}" value="stars" checked="{{awardType==='stars'}}" color="#07C160"/> 星辰</label>
+            <label class="radio-label"><radio disabled="{{isSubmitting || batchPending || excelParsing}}" value="badges" checked="{{awardType==='badges'}}" color="#07C160"/> 徽章</label>
+          </radio-group>
+        </view>
+
+        <view class="input-group" wx:if="{{awardType === 'stars'}}">
+          <text class="label">星辰数量 (可填负数)</text>
+          <view class="input-wrap">
+            <input disabled="{{isSubmitting || batchPending}}" class="input" placeholder="如: 50" value="{{awardValue}}" data-field="awardValue" bindinput="onInput" placeholder-class="ph-color" />
+          </view>
+        </view>
+        <view class="input-group" wx:else>
+          <text class="label">选择自定义徽章</text>
+          <view class="badge-selection" wx:if="{{selectedBadge}}">
+            <image class="badge-selection-image" src="{{selectedBadge.imgUrl}}" mode="aspectFit"/>
+            <view class="badge-selection-copy"><text class="badge-selection-name">{{selectedBadge.name}}</text><text class="badge-selection-motto">{{selectedBadge.motto}}</text></view>
+          </view>
+          <view class="import-error" wx:if="{{badgeUnavailable}}">该徽章已不可发放。{{batchPending ? '可继续确认本批次已有结果，未发放项将不会补发。' : '请重新选择未归档的自定义徽章。'}}</view>
+          <view class="import-error" wx:if="{{badgeLoadError}}">{{badgeLoadError}}</view>
+          <button wx:if="{{!batchPending}}" class="badge-choose-btn" bindtap="onOpenBadgePicker" loading="{{badgesLoading}}" disabled="{{isSubmitting || excelParsing || badgesLoading}}">{{badgesLoading ? '正在更新徽章列表' : (selectedBadge ? '更换徽章' : '选择徽章')}}</button>
+          <text class="badge-rule">仅可发放未归档的自定义徽章，系统内置徽章由系统规则获得。</text>
+          <view wx:if="{{badgePickerOpen && !batchPending}}" class="badge-options">
+            <view class="badge-options-header"><text>可发放徽章 · {{availableBadges.length}} 枚</text><text class="badge-options-close" bindtap="onCloseBadgePicker">收起</text></view>
+            <scroll-view scroll-y class="badge-options-scroll">
+              <view wx:for="{{availableBadges}}" wx:key="badgeId" class="badge-option {{awardValue === item.badgeId ? 'badge-option-selected' : ''}}" bindtap="onSelectBadge" data-id="{{item.badgeId}}">
+                <image class="badge-option-image" src="{{item.imgUrl}}" mode="aspectFit" lazy-load/>
+                <view class="badge-selection-copy"><text class="badge-selection-name">{{item.name}}</text><text class="badge-selection-motto">{{item.motto}}</text></view>
+                <text class="badge-option-check" wx:if="{{awardValue === item.badgeId}}">✓</text>
+              </view>
+              <view wx:if="{{!availableBadges.length}}" class="badge-empty">暂无可发放的徽章，请先在物品库锻造或解除归档。</view>
+            </scroll-view>
+          </view>
+        </view>
+
+        <view class="input-group">
+          <text class="label">发放原由 / 备注</text>
+          <view class="input-wrap">
+            <input disabled="{{isSubmitting || batchPending}}" class="input" placeholder="输入记录依据，如: 补偿/系统抽奖" value="{{reason}}" data-field="reason" bindinput="onInput" placeholder-class="ph-color" />
+          </view>
+        </view>
+
+
+        <view class="excel-estimate" wx:if="{{targetType === 'excel' && excelFile && awardValue}}">
+          <text class="excel-estimate-text" wx:if="{{awardType === 'stars'}}">
+            将通过「{{excelFile.name}}」中的学号批量发放每人 {{awardValue}} 星辰
+          </text>
+          <text class="excel-estimate-text" wx:else>
+            将通过「{{excelFile.name}}」中的学号批量发放徽章「{{selectedBadge ? selectedBadge.name : '待确认徽章'}}」
+          </text>
+        </view>
+
+        <view class="import-state" wx:if="{{progressText}}">{{progressText}}</view>
+        <button class="submit-btn" bindtap="submit" hover-class="btn-hover" loading="{{isSubmitting}}" disabled="{{isSubmitting || excelParsing || (!batchPending && awardType === 'badges' && (badgesLoading || !selectedBadge)) || (targetType === 'excel' && !batchPending && (!preview || !preview.validCount || (preview.errorCount && !allowInvalid)))}}">{{isSubmitting ? '处理中…' : (batchPending ? '继续处理 / 重试未完成项' : '确认发放')}}</button>
+        <button wx:if="{{batchPending}}" class="import-secondary" bindtap="onFinishBatch" disabled="{{isSubmitting}}">结束本批次</button>
+      </view>
+
+
+      <view class="glass-card result-card" wx:if="{{assignResult}}" >
+        <view class="result-header">
+          <text class="result-icon">{{assignResult.success ? '✅' : '❌'}}</text>
+          <text class="result-title">{{assignResult.success ? '处理结果' : '操作未完成'}}</text>
+        </view>
+        <view class="result-body" wx:if="{{assignResult.success}}">
+          <view class="result-row">
+            <text class="result-label">提交学号数</text>
+            <text class="result-value">{{assignResult.total}} 人</text>
+          </view>
+          <view class="result-row">
+            <text class="result-label">成功匹配并更新</text>
+            <text class="result-value result-value-success">{{assignResult.updated}} 人</text>
+          </view>
+          <view class="result-row" wx:if="{{assignResult.skipped}}"><text class="result-label">已拥有徽章，跳过</text><text class="result-value">{{assignResult.skipped}} 人</text></view>
+          <view wx:if="{{assignResult.failedCount}}"><text class="result-error">失败 {{assignResult.failedCount}} 人</text><view class="result-details">{{assignResult.failedText}}</view></view>
+          <view class="result-row" wx:if="{{assignResult.unmatched && assignResult.unmatched.length > 0}}">
+            <text class="result-label">未匹配学号</text>
+            <text class="result-value result-value-warn">{{assignResult.unmatched.length}} 个</text>
+          </view>
+          <view class="result-unmatched-list" wx:if="{{assignResult.unmatched && assignResult.unmatched.length > 0}}">
+            <text class="result-unmatched-hint">以下学号在系统中未找到对应用户：</text>
+            <text class="result-unmatched-ids">{{assignResult.unmatchedText}}</text>
+          </view>
+        </view>
+        <view class="result-body" wx:else>
+          <text class="result-error">{{assignResult.msg}}</text>
+        </view>
+        <view class="result-dismiss" bindtap="onDismissResult">关闭</view>
+      </view>
+
+    </scroll-view>
+  </view>
+</view>

@@ -1,0 +1,10 @@
+{
+  "name": "cryptoStarCode",
+  "version": "1.0.0",
+  "description": "Encrypt and decrypt star code",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3",
+    "crypto-js": "^4.2.0"
+  }
+}

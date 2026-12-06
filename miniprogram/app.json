@@ -1,0 +1,58 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/publish/publish",
+    "pages/approve/approve",
+    "pages/assign/assign",
+    "pages/warehouse/warehouse",
+    "pages/admin/admin",
+    "pages/users/users"
+  ],
+  "tabBar": {
+    "custom": true,
+    "color": "#8A8A8E",
+    "selectedColor": "#07C160",
+    "backgroundColor": "#FFFFFF",
+    "list": [
+      {
+        "pagePath": "pages/approve/approve",
+        "text": "审批"
+      },
+      {
+        "pagePath": "pages/users/users",
+        "text": "用户"
+      },
+      {
+        "pagePath": "pages/publish/publish",
+        "text": "发布"
+      },
+      {
+        "pagePath": "pages/warehouse/warehouse",
+        "text": "仓库"
+      },
+      {
+        "pagePath": "pages/admin/admin",
+        "text": "管理"
+      }
+    ]
+  },
+  "window": {
+    "backgroundColor": "#F6F6F6",
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#07C160",
+    "navigationBarTitleText": "StarMvp管理平台",
+    "navigationBarTextStyle": "white"
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "subpackages": [
+    {
+      "root": "subpkg/rewards",
+      "pages": [
+        "assign/assign"
+      ]
+    }
+  ],
+  "darkmode": true
+}

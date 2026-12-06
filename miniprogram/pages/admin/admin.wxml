@@ -1,0 +1,15 @@
+<view class="premium-container"><view class="content-wrapper">
+  <view class="segment-tabs"><view class="segment-item {{activeTab === 'add' ? 'active' : ''}}" data-tab="add" bindtap="switchTab">添加授权</view><view class="segment-item {{activeTab === 'manage' ? 'active' : ''}}" data-tab="manage" bindtap="switchTab">撤权管理</view></view>
+  <scroll-view scroll-y class="section-scroll" hidden="{{activeTab !== 'add'}}"><view class="glass-card form-card">
+    <view class="input-group"><text class="label">姓名</text><input class="search-input" placeholder="输入真实姓名" maxlength="30" value="{{newName}}" bindinput="onInputName"/></view>
+    <view class="input-group"><text class="label">学号</text><input class="search-input" type="number" placeholder="输入已注册用户的学号" maxlength="12" value="{{newStudentId}}" bindinput="onInputStudentId"/></view>
+    <button class="submit-btn" loading="{{isSubmitting}}" disabled="{{isSubmitting}}" bindtap="submitAdd">授权成为管理员</button>
+  </view></scroll-view>
+  <scroll-view scroll-y class="section-scroll" hidden="{{activeTab !== 'manage'}}" bindscrolltolower="onLoadMore">
+    <view class="search-toolbar"><input class="search-input" placeholder="搜索姓名或学号" value="{{search}}" bindinput="onSearchInput" bindconfirm="onSearch" confirm-type="search"/><button class="secondary-button" bindtap="onSearch" disabled="{{isLoading}}">查询</button><button class="secondary-button" bindtap="fetchAdmins" disabled="{{isLoading}}">刷新</button></view>
+    <view class="list-header"><text class="list-title">已授权名单</text><text class="muted">{{nonSuperCount}} 人</text></view>
+    <view class="load-error" wx:if="{{loadError}}" bindtap="fetchAdmins">{{loadError}} · 点击重试</view>
+    <view class="glass-card list-card" wx:for="{{admins}}" wx:key="_id"><view class="admin-info"><text class="admin-name">{{item.name}}</text><text class="admin-email">{{item.email}}</text></view><button class="danger-text" bindtap="onRemoveTap" data-item="{{item}}" loading="{{busyEmail === item.email}}" disabled="{{!!busyEmail || isSubmitting}}">撤权</button></view>
+    <view class="load-state" wx:if="{{isLoading}}">{{admins.length ? '正在更新…' : '加载中…'}}</view><view class="load-state" wx:elif="{{hasMore}}" bindtap="onLoadMore">加载更多</view><view class="empty-state" wx:elif="{{!admins.length && !loadError}}">暂无匹配的活动管理员</view>
+  </scroll-view>
+</view></view>

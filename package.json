@@ -1,0 +1,14 @@
+{
+  "name": "starmvp-admin",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "setup": "node scripts/setup-sheetjs.cjs",
+    "test": "node --test scripts/test-admin-experience.cjs",
+    "sync-cloud-helpers": "node scripts/sync-cloud-helpers.js"
+  }
+}
